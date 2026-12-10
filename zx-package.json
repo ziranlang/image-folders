@@ -3,7 +3,7 @@
   "name": "ziran/image-folders",
   "description": "Pick local photo folders and show their pictures.",
   "dependencies": {
-    "ziran/host": "c056408b9513fcae37407374d1073ffe444c4203"
+    "ziran/host": "e42f843f2dba0ab895946c0819555add809bcbb3"
   },
   "hosts": {
     "service": "service.json",
