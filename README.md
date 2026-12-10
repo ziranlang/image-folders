@@ -18,7 +18,7 @@ broker. It has no reason to receive a filesystem path or Android tree URI.
 | `list`, `refresh` | Read or rebuild a listing with `title`, `depth`, `limited` and indexed `entries`. |
 | `enter`, `up` | Navigate by the current folder entry's `index` or step up within the grant. |
 | `image` | Request a photo by `index`. `preview` produces a smaller PNG. A folder can instead supply a `cover` photo from slots 0–3. Returns an `image` ID to poll. |
-| `poll` | Resolve the `image` ID to `pending`, an error, or `ready` with a `mime`. Use `{ __ziranImage: id, mime }` with Tao's image view. |
+| `poll` | Resolve the `image` ID to `pending`, an error, or `ready` with a `mime`. Use `{ __ziranImage: id, mime }` with Ziran's image view. |
 | `release`, `close` | Release an `image` ID or close the session, including the picker, album listing and pending reads. |
 
 The provider accepts JPEG, PNG, GIF, WebP and BMP and bounds encoded input at
