@@ -1,0 +1,13 @@
+{
+  "prepare": "zx_image_folders_prepare",
+  "ui": true,
+  "native": {
+    "sources": ["photo.c", "linux.c"],
+    "packages": ["gtk+-3.0", "libwebp"]
+  },
+  "android": {
+    "sources": ["photo.c", "android.c"],
+    "java": ["java/ImageFolders.java"]
+  },
+  "web": "web.ts"
+}

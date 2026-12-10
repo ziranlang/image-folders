@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "name": "ziran/image-folders",
+  "description": "Scoped local photo folders and display handles for Tao applications.",
+  "dependencies": {
+    "ziran/host": "3e9b517b8be891b3f826fff16d326dacadeadf27"
+  },
+  "hosts": {
+    "service": "service.json",
+    "include": [
+      "photo.c",
+      "photo.h",
+      "reply.h",
+      "linux.c",
+      "android.c",
+      "java/ImageFolders.java",
+      "web.ts"
+    ]
+  },
+  "entries": {
+    "image-folders": {
+      "source": "image-folders.ts",
+      "kind": "library"
+    }
+  }
+}
