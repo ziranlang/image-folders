@@ -1,4 +1,4 @@
-# Tao image folders
+# Image folders
 
 `image-folders` is a host service for local albums. Linux uses a GTK folder
 chooser and anchors enumeration and reads to a directory descriptor. Android

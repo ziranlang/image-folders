@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "ziran/image-folders",
-  "description": "Scoped local photo folders and display handles for Tao applications.",
+  "description": "Pick local photo folders and show their pictures.",
   "dependencies": {
     "ziran/host": "3e9b517b8be891b3f826fff16d326dacadeadf27"
   },
