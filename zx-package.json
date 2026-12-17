@@ -1,10 +1,11 @@
 {
   "format": 1,
+  "imageFormat": "ZX01",
   "name": "ziran/image-folders",
   "license": "BSD-3-Clause",
   "description": "Pick local photo folders and show their pictures.",
   "dependencies": {
-    "ziran/host": "6df31c46032d38407e44581234b0d97946993532"
+    "ziran/host": "4b8ff0335328e3eb10b80df78f8194800eaa1f50"
   },
   "hosts": {
     "service": "service.json",
