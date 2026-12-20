@@ -24,3 +24,9 @@ broker. It has no reason to receive a filesystem path or Android tree URI.
 The provider accepts JPEG, PNG, GIF, WebP and BMP and bounds encoded input at
 64 MiB and decoded input at 32 megapixels. Album images are loaded on worker
 threads. The web host reports the system album picker as unavailable.
+
+C99 providers that already have encoded bytes can include
+`ziran/image-folders/photo.h` and call `zx_photo_inspect(bytes, size, &info)`.
+It returns `NULL` and fills `ZxFolderPhoto` for a recognized header, or returns
+`format` or `size`. It does not decode pixels or access a device. The folder
+picker uses the same implementation through `zx_folder_photo`.
