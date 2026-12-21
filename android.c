@@ -2,7 +2,7 @@
 #include "photo.h"
 #include "reply.h"
 #include "zx/heap.h"
-#include "zx/json.h"
+#include "../json/host.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -47,7 +47,7 @@ static ZxValue state(ZxRuntime *runtime, const char *state, const char *key,
                      const char *value) {
   ZxValue keys[] = {zx_utf8(runtime, "state"), zx_utf8(runtime, key)};
   ZxValue values[] = {zx_utf8(runtime, state), zx_utf8(runtime, value)};
-  return zx_json_stringify(runtime, zx_object(runtime, keys, values, 2));
+  return image_folders_wire(runtime, zx_object(runtime, keys, values, 2));
 }
 
 static int image_id(Folders *folders, ZxValue value) {
@@ -148,7 +148,7 @@ static ZxValue call(ZxRuntime *runtime, void *opaque, ZxValue input) {
   if (input.type != ZX_STRING || input.heap->length > 4096) {
     return state(runtime, "error", "reason", "request");
   }
-  ZxValue request = field(runtime, zx_json_parse(runtime, input, 1), "value");
+  ZxValue request = ziran_json_host_read(runtime, input).value;
   ZxValue operation = field(runtime, request, "op");
   if (equals(operation, "close")) {
     clear_all(folders);
@@ -161,7 +161,7 @@ static ZxValue call(ZxRuntime *runtime, void *opaque, ZxValue input) {
   if (reply.type != ZX_STRING) {
     return state(runtime, "error", "reason", "unavailable");
   }
-  ZxValue result = field(runtime, zx_json_parse(runtime, reply, 1), "value");
+  ZxValue result = ziran_json_host_read(runtime, reply).value;
   ZxValue current = field(runtime, result, "state");
   if (equals(operation, "image") && equals(current, "pending")) {
     int created = image_id(folders, field(runtime, result, "image"));

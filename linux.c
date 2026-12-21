@@ -2,7 +2,7 @@
 #include "reply.h"
 #include "services.h"
 #include "zx/heap.h"
-#include "zx/json.h"
+#include "../json/host.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -66,7 +66,7 @@ static ZxValue state(ZxRuntime *runtime, const char *state, const char *name,
                      ZxValue value) {
   ZxValue keys[] = {zx_utf8(runtime, "state"), zx_utf8(runtime, name)};
   ZxValue values[] = {zx_utf8(runtime, state), value};
-  return zx_json_stringify(runtime, zx_object(runtime, keys, values, 2));
+  return image_folders_wire(runtime, zx_object(runtime, keys, values, 2));
 }
 
 static ZxValue error(ZxRuntime *runtime, const char *name) {
@@ -216,7 +216,7 @@ static ZxValue listing_value(ZxRuntime *runtime, Folders *folders) {
                       zx_number((double)folders->depth),
                       zx_boolean(folders->current.limited), value};
   g_string_free(label, TRUE);
-  return zx_json_stringify(runtime, zx_object(runtime, keys, values, 5));
+  return image_folders_wire(runtime, zx_object(runtime, keys, values, 5));
 }
 
 static gboolean restore(Folders *folders, const char *path) {
@@ -639,7 +639,7 @@ static ZxValue call(ZxRuntime *runtime, void *opaque, ZxValue input) {
   if (input.type != ZX_STRING || input.heap->length > 4096) {
     return error(runtime, "request");
   }
-  ZxValue request = field(runtime, zx_json_parse(runtime, input, 1), "value");
+  ZxValue request = ziran_json_host_read(runtime, input).value;
   ZxValue operation = field(runtime, request, "op");
   if (operation.type != ZX_STRING || operation.heap->length > 15) {
     return error(runtime, "request");
