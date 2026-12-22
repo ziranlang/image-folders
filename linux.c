@@ -296,9 +296,17 @@ static ZxValue choice(ZxRuntime *runtime, Folders *folders) {
     return zx_utf8(runtime, folders->picker ? "{\"state\":\"pending\"}"
                                             : "{\"state\":\"empty\"}");
   }
-  ZxValue result =
-      state(runtime, folders->choice, "location",
-            folders->selected ? zx_utf8(runtime, folders->selected) : zx_void());
+  ZxValue result;
+  if (folders->selected) {
+    result = state(runtime, folders->choice, "location",
+                   zx_utf8(runtime, folders->selected));
+  } else if (!strcmp(folders->choice, "cancelled")) {
+    ZxValue key = zx_utf8(runtime, "state");
+    ZxValue value = zx_utf8(runtime, folders->choice);
+    result = image_folders_wire(runtime, zx_object(runtime, &key, &value, 1));
+  } else {
+    result = error(runtime, "location");
+  }
   free(folders->selected);
   folders->selected = NULL;
   folders->choice = NULL;
