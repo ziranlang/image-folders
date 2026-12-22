@@ -5,8 +5,8 @@
   "license": "BSD-3-Clause",
   "description": "Pick local photo folders and show their pictures.",
   "dependencies": {
-    "ziran/host": "3272fd81041114a96dd721677e88a28a9490112a",
-    "ziran/json": "6717981d474e1ea2531fb9f3b226283fdba9ce88"
+    "ziran/host": "fe7dbf386ff3236833999eeb7fcef26b97db5765",
+    "ziran/json": "804ea221d84fa03a22bf5226080d5008e3784784"
   },
   "hosts": {
     "service": "service.json",
