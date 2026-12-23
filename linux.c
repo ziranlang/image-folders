@@ -324,12 +324,18 @@ static void preview_size(int *width, int *height) {
   *height = MAX(1, (*height * PREVIEW_EDGE + longest / 2) / longest);
 }
 
+typedef struct {
+  const ZxFolderPhoto *photo;
+  gboolean known; /* the loader found the size that was checked */
+} Preview;
+
 static void size_prepared(GdkPixbufLoader *loader, int width, int height,
                           void *opaque) {
-  gboolean *bounded = opaque;
-  *bounded = width > 0 && height > 0 &&
-             (unsigned)width <= ZX_FOLDER_IMAGE_PIXELS / (unsigned)height;
-  if (*bounded) {
+  Preview *preview = opaque;
+  preview->known = width > 0 && height > 0 &&
+                   (unsigned)width == preview->photo->width &&
+                   (unsigned)height == preview->photo->height;
+  if (preview->known) {
     preview_size(&width, &height);
   } else {
     width = height = 1;
@@ -377,16 +383,24 @@ static GdkPixbuf *preview_pixbuf(const ZxFolderPhoto *photo, const unsigned char
   if (!loader) {
     return NULL;
   }
-  gboolean bounded = FALSE;
-  g_signal_connect(loader, "size-prepared", G_CALLBACK(size_prepared), &bounded);
+  Preview preview = {.photo = photo};
+  g_signal_connect(loader, "size-prepared", G_CALLBACK(size_prepared), &preview);
+  /* A JPEG in rounds takes hundreds of megabytes while it's read: one at a time. */
+  static GMutex rounds;
+  if (photo->rounds) {
+    g_mutex_lock(&rounds);
+  }
   gboolean written = gdk_pixbuf_loader_write(loader, bytes, length, NULL);
   gboolean closed = gdk_pixbuf_loader_close(loader, NULL);
   GdkPixbuf *image =
-      written && closed && bounded ? gdk_pixbuf_loader_get_pixbuf(loader) : NULL;
+      written && closed && preview.known ? gdk_pixbuf_loader_get_pixbuf(loader) : NULL;
   if (image) {
     g_object_ref(image);
   }
   g_object_unref(loader);
+  if (photo->rounds) {
+    g_mutex_unlock(&rounds);
+  }
   return image;
 }
 
@@ -444,7 +458,7 @@ static const char *read_photo(int fd, int edge, unsigned char **output, size_t *
   gsize written = 0;
   gchar *png = NULL;
   *decoded = (ZxFolderPhoto){"image/png", (unsigned)gdk_pixbuf_get_width(image),
-                             (unsigned)gdk_pixbuf_get_height(image)};
+                             (unsigned)gdk_pixbuf_get_height(image), 0};
   gboolean saved = gdk_pixbuf_save_to_buffer(image, &png, &written, "png", NULL, NULL);
   g_object_unref(image);
   if (!saved) {

@@ -32,7 +32,9 @@ import org.json.JSONObject;
 
 public final class ImageFolders {
     private static final int FILE_LIMIT = 64 * 1024 * 1024;
-    private static final int PIXELS = 32000000;
+    // As in photo.h.
+    private static final int PIXELS = 32000000, JPEG_PIXELS = 1 << 28,
+                             ROUND_PIXELS = 1 << 26;
     private static final int DEPTH = 64;
     private static final int ENTRIES = 512;
     private static final int COVER = 4;
@@ -362,6 +364,31 @@ public final class ImageFolders {
         }
     }
 
+    private static final Object ROUNDS = new Object();
+
+    // Whether the pixels of a JPEG come in more than one round.
+    static boolean rounds(byte[] jpeg) {
+        int parts = 0;
+        for (int at = 2; at + 4 < jpeg.length && jpeg[at] == -1;) {
+            int marker = jpeg[at + 1] & 255;
+            if (marker == 255) {
+                at++;
+                continue;
+            }
+            int size = (jpeg[at + 2] & 255) << 8 | jpeg[at + 3] & 255;
+            if (marker == 0xda)
+                return (jpeg[at + 4] & 255) < parts;
+            if (marker >= 0xc0 && marker <= 0xcf && marker != 0xc4 && marker != 0xc8
+                && marker != 0xcc && at + 9 < jpeg.length) {
+                if ((marker & 3) == 2)
+                    return true;
+                parts = jpeg[at + 9] & 255;
+            }
+            at += 2 + size;
+        }
+        return false;
+    }
+
     private static byte[] prepare(byte[] encoded, boolean preview) throws IOException {
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inJustDecodeBounds = true;
@@ -370,7 +397,13 @@ public final class ImageFolders {
         String mime = options.outMimeType;
         if (width <= 0 || height <= 0 || mime == null)
             throw new PhotoFailure("format");
-        if (width > PIXELS / height)
+        boolean rounds = false;
+        int most = PIXELS;
+        if (mime.equals("image/jpeg")) {
+            rounds = rounds(encoded);
+            most = rounds ? ROUND_PIXELS : JPEG_PIXELS;
+        }
+        if (width > most / height)
             throw new PhotoFailure("size");
         if (!mime.equals("image/jpeg") && !mime.equals("image/png")
             && !mime.equals("image/webp") && !mime.equals("image/gif")
@@ -383,8 +416,16 @@ public final class ImageFolders {
         int longest = Math.max(width, height);
         while (longest / options.inSampleSize > 2 * EDGE)
             options.inSampleSize *= 2;
-        Bitmap image =
-            BitmapFactory.decodeByteArray(encoded, 0, encoded.length, options);
+        Bitmap image;
+        if (rounds) {
+            // It takes hundreds of megabytes while it's read: one at a time.
+            synchronized (ROUNDS) {
+                image =
+                    BitmapFactory.decodeByteArray(encoded, 0, encoded.length, options);
+            }
+        } else {
+            image = BitmapFactory.decodeByteArray(encoded, 0, encoded.length, options);
+        }
         if (image == null)
             throw new PhotoFailure("format");
         try {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open JPEG photos of up to 256 megapixels, and progressive ones of up to 64.
+
 - Open a remembered folder on Linux also when a folder above it can't be listed.
 
 - Report a cancelled Linux folder picker as `cancelled` again, and a folder whose

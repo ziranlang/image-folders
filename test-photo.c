@@ -30,6 +30,20 @@ int main(void) {
   check(png, sizeof png, "size", 0, 0);
   unsigned char jpeg[32] = {255, 216, 255, 192, 0, 8, 8, 0, 19, 0, 21};
   check(jpeg, sizeof jpeg, "image/jpeg", 21, 19);
+  /* A phone's photo of 200 megapixels, the same in rounds, and a damaged size. */
+  unsigned char photo[32] = {255, 216, 255, 192, 0, 11,  8,   47, 208, 63,
+                             192, 3,   1,   17,  0, 255, 218, 0,  3,   3};
+  check(photo, sizeof photo, "image/jpeg", 16320, 12240);
+  photo[19] = 1;
+  check(photo, sizeof photo, "size", 0, 0);
+  photo[3] = 194;
+  check(photo, sizeof photo, "size", 0, 0);
+  photo[7] = photo[9] = 28;
+  check(photo, sizeof photo, "image/jpeg", 7360, 7376);
+  photo[3] = 192;
+  photo[19] = 3;
+  photo[7] = photo[9] = 255;
+  check(photo, sizeof photo, "size", 0, 0);
   unsigned char gif[32] = "GIF89a\x05\0\x04";
   check(gif, sizeof gif, "image/gif", 5, 4);
   unsigned char webp[32] = "RIFF....WEBPVP8X";
