@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open a remembered folder on Linux also when a folder above it can't be listed.
+
 - Report a cancelled Linux folder picker as `cancelled` again, and a folder whose
   path cannot be stored as the error `location`. Both replies failed to encode.
 

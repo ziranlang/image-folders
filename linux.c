@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include "photo.h"
 #include "reply.h"
 #include "services.h"
@@ -123,15 +124,16 @@ static int child_directory(int parent, const char *name) {
   return openat(parent, name, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
 }
 
+/* Only passes through the folders on the way: they may be closed to reading. */
 static int absolute_directory(char *path) {
-  int fd = open("/", O_RDONLY | O_CLOEXEC | O_DIRECTORY);
+  int fd = open("/", O_PATH | O_CLOEXEC | O_DIRECTORY);
   char *next = path + 1;
   while (fd >= 0 && *next) {
     char *slash = strchr(next, '/');
     if (slash) {
       *slash = 0;
     }
-    int child = child_directory(fd, next);
+    int child = openat(fd, next, O_PATH | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
     close(fd);
     fd = child;
     if (!slash) {
